@@ -1,0 +1,31 @@
+{
+  "name": "@strategics-management/nuxt3-template",
+  "version": "0.0.3",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "imagekit && nuxt build",
+    "dev": "imagekit --watch & nuxi dev",
+    "dev2": "imagekit --watch & nuxi dev --host",
+    "generate": "imagekit && nuxi generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "devDependencies": {
+    "@strategics-management/nuxt3-dev-stack": "^0.0.16",
+    "@strategics-management/safe-dependency-updater": "^0.0.16"
+  },
+  "dependencies": {
+    "@strategics-management/nuxt3-stack": "^0.0.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/strategics-management/nuxt3-template.git"
+  },
+  "volta": {
+    "node": "20.19.0",
+    "npm": "10.8.2"
+  },
+  "overrides": {
+    "vue": "latest"
+  }
+}

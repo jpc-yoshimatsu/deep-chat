@@ -1,0 +1,173 @@
+// オリジナルのSass Functionsを管理する
+// src/assets/style/_customFunctions.scss
+
+// Dart Sassモジュールをインポートする
+@use 'sass:math';
+@use 'sass:meta';
+
+/// 渡された引数に数字以外の英数字記号が含まれているか判定する関数
+///
+/// @param {string} value 判定対象の文字列
+/// @return {boolean} 引数に数字以外の英数字記号が含まれている場合は `true`、それ以外は `false`
+@function has-unit($value) {
+  @return meta.type-of($value) == 'number' and not math.is-unitless($value);
+}
+
+/// 数値のみを出力する
+/// https://css-tricks.com/snippets/sass/strip-unit-function/
+/// @param {Number} $number - Number to remove unit from
+/// @return {Number} - Unitless number
+@function strip-unit($number) {
+  @if has-unit($number) {
+    @return math.div($number, ($number * 0 + 1));
+  }
+  @return $number;
+}
+
+/// px→remの計算
+/// @param {Number} $px - rem単位に変換したいpx(単位不要)
+/// @param {Number} $base - 各ブラウザでrootに指定されているフォントサイズ(通常は16px)
+/// @return {Number} - 単位はremで返す
+@function rem($px, $base: 16px) {
+  $value: $px;
+  // 単位がpxまたは数字だけだったら
+  @if (math.unit($px) == 'px' or not has-unit($px)) {
+    // remに変換したものを返す
+    $value: math.div(strip-unit($px), strip-unit($base)) * 1rem;
+    @return $value;
+  }
+  @warn 'rem()引数は数字か16pxなどのpx単位付き文字列である必要があります。';
+  @return $value;
+}
+
+/// XDで表記のline-heightをCSS基準に変換する
+/// @param {Number} $fontSize - Adobe XDで指定したフォントサイズ(単位不要。remではなくXD上のpx指定でOK)
+/// @param {Number} $lineHeight - Adobe XDで指定した行間(単位不要)
+/// @return {Number} - 1.3など単位無しで返す
+@function lh($fontSize, $lineHeight) {
+  @return math.div(strip-unit($lineHeight), strip-unit($fontSize));
+}
+
+/// XDで表記のletter-spacingをCSS基準に変換する
+/// @param {Number} $letterSpacing - Adobe XDで指定した文字間(単位不要)
+/// @return {Number} - 単位はemで返す
+@function ls($letterSpacing) {
+  @return math.div(strip-unit($letterSpacing), 1000) * 1em;
+}
+
+/**
+ * 数値を指定された小数点以下の桁数で四捨五入します。
+ * 
+ * @function round
+ * @param {Number} $number - 四捨五入を行いたい数値
+ * @param {Number} [$decimals=0] - 小数点以下の桁数（デフォルトは0）
+ * @return {Number} - 四捨五入された数値
+ */
+@function round($number, $decimals: 0) {
+  $n: 1;
+  @if $decimals > 0 {
+    @for $i from 1 through $decimals {
+      $n: $n * 10;
+    }
+  }
+  // math.roundを使わずに近似的な四捨五入を行う
+  @return math.div(($number * $n + 0.5) - ($number * $n + 0.5) % 1, $n) or
+    calc((($number * $n + 0.5) - math.max(($number * $n + 0.5) % 1)) / $n);
+}
+
+/// ViewPortの横幅に応じて、font-sizeなどを流動的に変化させる
+/// 最小値,最大値の制約を守らせ、その範囲で増減させることが可能
+/// @param {number | string} $min-size - 最小サイズ (単位pxがあってもなくても可)
+/// @param {number | string} $max-size - 最大サイズ (単位pxがあってもなくても可)
+/// @param {number | string} $min-breakpoint - 最小ブレークポイント (デフォルト: 375pxでiPhoneSEに合わせる)
+/// @param {number | string} $max-breakpoint - 最大ブレークポイント (デフォルト: 960pxでVuetifyのBreakpointであるmdの境界(960-1263px)に合わせる)
+/// @param {string} $unit - 単位 (デフォルト: vw)
+/// @return {string} - 結果の計算式を含む文字列
+@function fluid(
+  $min-size,
+  $max-size,
+  $min-breakpoint: 375px,
+  $max-breakpoint: 960px,
+  $unit: vw
+) {
+  // 単位を削除するためにstrip-unit関数を使用
+  $min-size: strip-unit($min-size);
+  $max-size: strip-unit($max-size);
+  $min-breakpoint: strip-unit($min-breakpoint);
+  $max-breakpoint: strip-unit($max-breakpoint);
+
+  // 傾きを計算
+  $slope: math.div($max-size - $min-size, $max-breakpoint - $min-breakpoint) or
+    calc(($max-size - $min-size) / ($max-breakpoint - $min-breakpoint));
+
+  // 単位に適用するために傾きを四捨五入
+  $slope-to-unit: round($slope * 100, 2);
+
+  // y切片を計算（REM単位）
+  $intercept-rem: round(rem($min-size - $slope * $min-breakpoint), 2);
+
+  // 最小サイズと最大サイズをREM単位に変換
+  $min-size-rem: round(rem($min-size), 2);
+  $max-size-rem: round(rem($max-size), 2);
+
+  // 結果をclamp関数を使用して返す
+  @return clamp(
+    #{$min-size-rem},
+    #{$slope-to-unit}#{$unit} + #{$intercept-rem},
+    #{$max-size-rem}
+  );
+}
+/**
+ * @function theme-color
+ * @description
+ * この関数は Vuetify のテーマカラーを簡単に呼び出し、透明度（opacity）を設定するために使用されます。
+ * Vuetify のテーマカラーは `CSS Variables`（例: `--v-theme-primary`）として定義されており、
+ * この関数では `rgb()` または `rgba()` 形式で動的にカラーが適用されます。
+ * 透明度の設定はオプションで、第2引数で指定しない場合は `rgb()` を返します。
+ * 
+ * @param {String} $color-name - Vuetify テーマで定義されたカラー名（例: 'primary', 'grey-400' など）
+ * @param {Number} [$opacity=1] - 透明度の値。0から1の範囲で指定します。デフォルトは1（不透明）。
+ * @return {String} - `rgb()` または `rgba()` 形式のCSS変数を返します。
+ * 
+ * @example
+ * // 使用例:
+ * .button {
+ *   color: theme-color('primary'); // -> color: rgb(var(--v-theme-primary));
+ * }
+ * 
+ * .button-transparent {
+ *   color: theme-color('primary', 0.5); // -> color: rgba(var(--v-theme-primary), 0.5);
+ * }
+ * 
+ * @note
+ * Vuetify のカラーテーマが CSS Variables で定義されているプロジェクトで使用してください。
+ */
+@function theme-color($color-name, $opacity: 1) {
+  @if $opacity == 1 {
+    @return rgb(var(--v-theme-#{$color-name}));
+  } @else {
+    @return rgba(var(--v-theme-#{$color-name}), #{$opacity});
+  }
+}
+
+/**
+ * @function tc
+ * @description `theme-color` 関数のショートカット。`tc()` として簡潔に呼び出すことができ、第2引数で透明度を指定可能です。
+ * 
+ * @param {String} $color-name - Vuetify テーマで定義されたカラー名（例: 'primary', 'grey-400' など）
+ * @param {Number} [$opacity=1] - 透明度の値。0から1の範囲で指定します。デフォルトは1（不透明）。
+ * @return {String} - `rgb()` または `rgba()` 形式のCSS変数を返します。
+ * 
+ * @example
+ * // ショートカット使用例:
+ * .button {
+ *   color: tc('primary'); // -> color: rgb(var(--v-theme-primary));
+ * }
+ * 
+ * .button-transparent {
+ *   color: tc('primary', 0.5); // -> color: rgba(var(--v-theme-primary), 0.5);
+ * }
+ */
+@function tc($color-name, $opacity: 1) {
+  @return theme-color($color-name, $opacity);
+}

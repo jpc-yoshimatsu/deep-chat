@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'daily'
+      time: '08:00'
+      timezone: 'Asia/Tokyo'
+    open-pull-requests-limit: 30
+    versioning-strategy: 'auto'
+    groups:
+      minor-and-patch:
+        update-types: ['minor', 'patch']
+    labels:
+      - 'dependencies'
+      - 'npm'
+    commit-message:
+      prefix: '⬆️'
+      include: 'scope'

@@ -1,0 +1,9 @@
+{
+  // https://nuxt.com/docs/guide/concepts/typescript
+  "extends": "./.nuxt/tsconfig.json",
+  "compilerOptions": {
+    // "baseUrl": "./", // https://zenn.dev/hayato94087/articles/198646f23bc841
+    "types": ["@nuxt/image"],
+    "moduleResolution": "node"
+  }
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "path": "img_lazy-white.jpg",
+    "width": 30,
+    "height": 30,
+    "aspectRatio": 1,
+    "size": 1130
+  },
+  {
+    "path": "img_lazy.jpg",
+    "width": 30,
+    "height": 30,
+    "aspectRatio": 1,
+    "size": 1130
+  }
+]

@@ -1,0 +1,8 @@
+// Vuetify componentのSASS Variablesを変更するための設定ファイル
+// 設定可能プロパティは以下から検索可能
+// https://vuetifyjs.com/en/features/sass-variables/#variable-api
+
+@use 'vuetify/settings' with (
+  $button-height: 44px,
+  $app-bar-background: transparent,
+);

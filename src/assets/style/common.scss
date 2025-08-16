@@ -1,0 +1,59 @@
+// ////////////////////////////////////////////////////////////////////////////////
+// 全体設定
+// ////////////////////////////////////////////////////////////////////////////////
+// グローバルCSSファイルは、nuxt.config.tsのvite設定(preprocessorOptions.scss.additionalData)とは
+// 無関係に読み込まれるため、関数やMixinは手動で設定する必要がある
+@use '~/assets/style/_customFunctions.scss' as *;
+@use '~/assets/style/_customMixins.scss' as *;
+
+// ////////////////////////////////////////////////////////////////////////////////
+// 個別設定
+// ////////////////////////////////////////////////////////////////////////////////
+
+#root {
+  .limiter-1030 {
+    max-width: 1030px;
+    margin: 0 auto;
+  }
+  .limiter-930 {
+    max-width: 930px;
+    margin: 0 auto;
+  }
+  .limiter-730 {
+    max-width: 730px;
+    margin: 0 auto;
+  }
+  .limiter-1024 {
+    max-width: 1024px;
+    margin: 0 auto;
+  }
+  .limiter-1100 {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .limiter-1200 {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .limiter-1263 {
+    max-width: 1263px;
+    margin: 0 auto;
+  }
+  .v-main {
+    transition: none;
+    // ページロード時に視覚差異が発生する問題を修正（--v-layout-topがdocument loaded後もしばらく設定されないため）
+    margin-top: 80px;
+    --v-layout-top: 0 !important;
+    @include break('xs') {
+      margin-top: 64px;
+    }
+  }
+  a:link,
+  a:visited {
+    text-decoration: none;
+  }
+}
+
+
+// 個別のComponentsで定義されているSass Variablesなどは上記で上書きできないので
+$app-bar-background: transparent;

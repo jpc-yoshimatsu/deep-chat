@@ -1,0 +1,172 @@
+// オリジナルのSass Mixinsを管理する
+@use 'sass:meta';
+@use 'sass:map';
+@use 'sass:string';
+
+$grid-breakpoints: () !default;
+$grid-breakpoints: map.merge(
+  (
+    'xs': 0,
+    'sm': 600px,
+    'md': 960px,
+    'lg': 1280px,
+    'xl': 1920px,
+    'xxl': 2560px,
+  ),
+  $grid-breakpoints
+);
+
+// Avoid using *-and-down where possible
+$display-breakpoints: () !default;
+$display-breakpoints: map.merge(
+  (
+    'print-only': 'only print',
+    'screen-only': 'only screen',
+    'xs': '(max-width: #{map.get($grid-breakpoints, 'sm') - 0.02})',
+    'sm':
+      '(min-width: #{map.get($grid-breakpoints, 'sm')}) and (max-width: #{map.get($grid-breakpoints, 'md') - 0.02})',
+    'md':
+      '(min-width: #{map.get($grid-breakpoints, 'md')}) and (max-width: #{map.get($grid-breakpoints, 'lg') - 0.02})',
+    'lg':
+      '(min-width: #{map.get($grid-breakpoints, 'lg')}) and (max-width: #{map.get($grid-breakpoints, 'xl') - 0.02})',
+    'xl':
+      '(min-width: #{map.get($grid-breakpoints, 'xl')}) and (max-width: #{map.get($grid-breakpoints, 'xxl') - 0.02})',
+    'xxl': '(min-width: #{map.get($grid-breakpoints, 'xxl')})',
+    'sm-and-up': '(min-width: #{map.get($grid-breakpoints, 'sm')})',
+    'md-and-up': '(min-width: #{map.get($grid-breakpoints, 'md')})',
+    'lg-and-up': '(min-width: #{map.get($grid-breakpoints, 'lg')})',
+    'xl-and-up': '(min-width: #{map.get($grid-breakpoints, 'xl')})',
+    'sm-and-down': '(max-width: #{map.get($grid-breakpoints, 'md') - 0.02})',
+    'md-and-down': '(max-width: #{map.get($grid-breakpoints, 'lg') - 0.02})',
+    'lg-and-down': '(max-width: #{map.get($grid-breakpoints, 'xl') - 0.02})',
+    'xl-and-down': '(max-width: #{map.get($grid-breakpoints, 'xxl') - 0.02})',
+  ),
+  $display-breakpoints
+);
+
+/**
+ * @mixin break
+ * @description 指定されたブレークポイントでメディアクエリを生成します。
+ * 
+ * @param {String} $breakpoint - $display-breakpointsに定義されたブレークポイント名
+ * 
+ * @example
+ * @include break('md') {
+ *   // mdサイズのスタイル
+ * }
+ */
+@mixin break($breakpoint) {
+  $media-query: meta.inspect(map.get($display-breakpoints, $breakpoint));
+  $media-query-cleaned: string.slice(
+    $media-query,
+    2,
+    -2
+  ); // ダブルクオテーションを取り除く
+
+  @media #{$media-query-cleaned} {
+    @content;
+  }
+}
+
+/**
+ * @mixin breakOnMax
+ * @description 指定された最大幅以下の画面サイズで適用されるメディアクエリを生成します。
+ * 
+ * @param {Number} $width - 最大幅
+ * 
+ * @example
+ * @include breakOnMax(600px) {
+ *   // 600px以下のスタイル
+ * }
+ */
+@mixin breakOnMax($width) {
+  @media only screen and (max-width: $width) {
+    @content;
+  }
+}
+
+/**
+ * @mixin breakOnMin
+ * @description 指定された最小幅以上の画面サイズで適用されるメディアクエリを生成します。
+ * 
+ * @param {Number} $width - 最小幅
+ * 
+ * @example
+ * @include breakOnMin(600px) {
+ *   // 600px以上のスタイル
+ * }
+ */
+@mixin breakOnMin($width) {
+  @media only screen and (min-width: $width) {
+    @content;
+  }
+}
+
+/**
+ * @mixin breakOnMinMax
+ * @description 指定された範囲内（最小幅～最大幅）の画面サイズで適用されるメディアクエリを生成します。
+ * 
+ * @param {Number} $minWidth - 最小幅
+ * @param {Number} $maxWidth - 最大幅
+ * 
+ * @example
+ * @include breakOnMinMax(600px, 960px) {
+ *   // 600px以上960px以下のスタイル
+ * }
+ */
+@mixin breakOnMinMax($minWidth, $maxWidth) {
+  @media only screen and (min-width: $minWidth) and (max-width: $maxWidth) {
+    @content;
+  }
+}
+
+/**
+ * @mixin limiter
+ * @description 中央寄せコンテナの設定を簡単に行うMixin。
+ * 
+ * @param {Number} $max-width - 最大幅（デフォルト: 1240px）
+ * 
+ * @example
+ * @include limiter(1200px) {
+ *   // コンテンツのスタイル
+ * }
+ */
+@mixin limiter($max-width: 1240px) {
+  max-width: $max-width;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/**
+ * @mixin link
+ * @description `a:link` と `a:visited` のスタイルを指定するMixin。
+ * 
+ * @example
+ * @include link {
+ *   color: blue;
+ *   text-decoration: none;
+ * }
+ */
+@mixin link {
+  a:link,
+  a:visited {
+    @content;
+  }
+}
+
+/**
+ * @mixin hover
+ * @description `a:hover` と `a:active` のスタイルを指定するMixin。
+ * 
+ * @example
+ * @include hover {
+ *   color: red;
+ *   text-decoration: underline;
+ * }
+ */
+@mixin hover {
+  a:hover,
+  a:active {
+    @content;
+  }
+}
